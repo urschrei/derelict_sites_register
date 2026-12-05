@@ -8389,10 +8389,24 @@
         "address": "Site at the rear of 44 Parnell Road, Harold's Cross, Dublin 6",
         "date_registered": "2019-08-26",
         "folio_reference": "DN163389L",
-        "linked_planning_ref_count": 14,
+        "linked_planning_ref_count": 15,
         "owner_address": "10 Newtown Road, Rostrevor, Co. Down, BT34 3BY",
         "ownership": "Tinnelly Construction Limited",
         "planning_applications": [
+          {
+            "app_type": "Retention Permission                    ",
+            "applicant": "Tinnelly Construction Limited",
+            "council_confirmed": true,
+            "decision": null,
+            "decision_date": null,
+            "outcome": "Undecided",
+            "overlap_pct": 88.9,
+            "plan_ref": "5260/26",
+            "planning_portal_url": "https://webapps.dublincity.ie/PublicAccess_Live/SearchResult/RunThirdPartySearch?FileSystemId=PL&Folder1_Ref=5260%2F26",
+            "proposal": "RETENTION :  permission to retention to retain the as constructed building on th",
+            "register_number": "VS-0748",
+            "registration_date": "2026-11-30"
+          },
           {
             "app_type": "Retention Permission                    ",
             "applicant": "Gerard and Kathleen Tinnelly",
