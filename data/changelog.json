@@ -1,5 +1,29 @@
 [
   {
+    "date": "2026-12-08T23:27Z",
+    "derelict": {
+      "added": [],
+      "removed": [
+        "DS1369",
+        "DS1688",
+        "DS2071",
+        "DS2072",
+        "DS2073"
+      ],
+      "total": 141
+    },
+    "rzlt": {
+      "added": [],
+      "removed": [],
+      "total": 148
+    },
+    "vacant": {
+      "added": [],
+      "removed": [],
+      "total": 33
+    }
+  },
+  {
     "commit": "bec78debca5d44ed18377b50eb4a030bbeb8ba95",
     "date": "2026-12-03T14:58Z",
     "derelict": {
