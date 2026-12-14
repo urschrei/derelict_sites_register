@@ -34,18 +34,18 @@
     "planning": "ok",
     "valuation": "ok"
   },
-  "output_sha256": "c02927107f42edb4deb19feac4cfa00890f987e64753788aebf3c6a6cb72b72a",
+  "output_sha256": "8d29354f5f872b6aaaf0bfb57b80ae6987a57abeaea1d6b0eaaf67b3ad33d780",
   "parcels_in": 148,
   "parcels_out": 148,
   "planning_received_cutoff": "2016-01-01",
-  "run": "2026-11-16T11:04:51Z",
+  "run": "2026-12-14T18:59:38Z",
   "sources": {
     "buildings": {
-      "fetched": 241990,
+      "fetched": 242034,
       "url": "https://overpass-api.de/api/interpreter"
     },
     "ownership": {
-      "fetched": 5019,
+      "fetched": 345,
       "urls": [
         "https://services6.arcgis.com/Vx9miIJ7oMVDgH95/arcgis/rest/services/PRA_State_Assets_OpenData_Live/FeatureServer/0/query",
         "https://services6.arcgis.com/Vx9miIJ7oMVDgH95/arcgis/rest/services/State_Assets_Sourced_by_LDA_OpenData_Live/FeatureServer/0/query"
@@ -60,7 +60,7 @@
         10029125,
         10029127
       ],
-      "fetched": 19750,
+      "fetched": 19749,
       "url": "https://opendata.tailte.ie/api/Property/GetProperties"
     }
   }
