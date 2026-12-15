@@ -58,7 +58,7 @@ import random
 import sys
 import time
 import urllib.parse
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import numpy as np
@@ -292,7 +292,7 @@ def epoch_ms_to_iso(value) -> str | None:
     """ArcGIS dates are epoch milliseconds."""
     if value is None:
         return None
-    return datetime.fromtimestamp(value / 1000, tz=timezone.utc).date().isoformat()
+    return datetime.fromtimestamp(value / 1000, tz=UTC).date().isoformat()
 
 
 def detect_parcels_crs(collection: dict) -> str:
@@ -383,10 +383,7 @@ def join_planning(parcels, features, repairs, today: date):
     if geoms:
         assert_itm_bbox(geoms, "planning")
     tree = STRtree(geoms) if geoms else None
-    now_ms = (
-        datetime(today.year, today.month, today.day, tzinfo=timezone.utc).timestamp()
-        * 1000
-    )
+    now_ms = datetime(today.year, today.month, today.day, tzinfo=UTC).timestamp() * 1000
     for parcel_id, geom in parcels:
         idx = tree.query(geom, predicate="intersects") if tree else []
         apps = [application_record(props[i]) for i in idx]
@@ -774,7 +771,7 @@ def main() -> int:
     stats = {"cache_hits": 0}
     repairs: list[str] = []
     manifest: dict = {
-        "run": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "run": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "planning_received_cutoff": cutoff.isoformat(),
         "sources": {},
         "layers": {},

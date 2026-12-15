@@ -180,7 +180,7 @@ templates: https://github.com/urschrei/derelict_sites_register/issues/new/choose
 ## Development
 
 ```sh
-python3 scripts/fetch_data.py   # refresh data locally
+uv run scripts/fetch_data.py   # refresh data locally
 uv run python scripts/export_geoparquet.py  # regenerate GeoParquet copies
-python3 -m http.server          # serve the site at http://localhost:8000
+uv run python -m http.server          # serve the site at http://localhost:8000
 ```

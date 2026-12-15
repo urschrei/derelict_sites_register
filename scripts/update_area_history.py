@@ -15,7 +15,7 @@ Uses only the standard library so it can run in CI without dependencies.
 import json
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,7 +45,7 @@ def backfill() -> list:
     series = []
     for line in git("log", "--reverse", "--format=%H %ct", "--", PARCELS).splitlines():
         sha, timestamp = line.split()
-        date = datetime.fromtimestamp(int(timestamp), timezone.utc)
+        date = datetime.fromtimestamp(int(timestamp), UTC)
         collection = json.loads(git("show", f"{sha}:{PARCELS}"))
         record(series, date.strftime("%Y-%m-%dT%H:%MZ"), total_hectares(collection))
     return series
@@ -57,7 +57,7 @@ def main() -> None:
         history["rzlt"] = backfill()
         changed = True
     else:
-        date = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+        date = datetime.now(UTC).strftime("%Y-%m-%dT%H:%MZ")
         collection = json.loads((ROOT / PARCELS).read_text())
         changed = record(
             history.setdefault("rzlt", []), date, total_hectares(collection)

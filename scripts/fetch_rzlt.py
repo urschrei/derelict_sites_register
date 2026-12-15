@@ -30,7 +30,7 @@ import json
 import sys
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 LAYER_URL = (
@@ -110,7 +110,7 @@ def load_links() -> dict[str, list[str]]:
 def iso_date(epoch_ms):
     if not epoch_ms:
         return None
-    return datetime.fromtimestamp(epoch_ms / 1000, tz=timezone.utc).date().isoformat()
+    return datetime.fromtimestamp(epoch_ms / 1000, tz=UTC).date().isoformat()
 
 
 def build_collection(raw: list[dict], links: dict[str, list[str]]) -> dict:

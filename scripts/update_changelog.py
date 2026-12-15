@@ -15,7 +15,7 @@ Uses only the standard library so it can run in CI without dependencies.
 import json
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -69,7 +69,7 @@ def stamp(sha: str) -> None:
 
 
 def main() -> None:
-    entry: dict = {"date": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}
+    entry: dict = {"date": datetime.now(UTC).strftime("%Y-%m-%dT%H:%MZ")}
     summary = []
     changed = False
     for name, label, path, key in REGISTERS:
