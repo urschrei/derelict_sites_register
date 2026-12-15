@@ -46,6 +46,30 @@ function attachTooltip(selection, valueOf, labelOf) {
     .on("blur", hideTooltip);
 }
 
+// Make each bar a toggle button when the chart has opts.onSelect. A click,
+// Enter or Space sends the bar label to the handler; the handler decides
+// what a repeated selection does.
+function attachSelect(selection, opts) {
+  if (!opts.onSelect) return;
+  selection
+    .attr("role", "button")
+    .attr("aria-pressed", (d) => String(d.label === opts.selected))
+    .classed("selectable", true)
+    .on("click", (_, d) => opts.onSelect(d.label))
+    .on("keydown", (event, d) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        opts.onSelect(d.label);
+      }
+    });
+}
+
+// The fill for one bar. When a bar is selected, the other bars drop to the
+// de-emphasis gray.
+function barFill(t, d, selected) {
+  return selected && d.label !== selected ? t.seriesDim : t.series1;
+}
+
 // Rounded at the data end only, square at the baseline.
 function roundedRightRect(x, y, w, h, r) {
   const rr = Math.min(r, w, h / 2);
@@ -58,8 +82,9 @@ function roundedTopRect(x, y, w, h, r) {
 }
 
 // Horizontal bars: one row per category, value label at the bar tip.
-// opts.emphasis: when set, only that category keeps the accent hue and the
+// opts.selected: when set, only that category keeps the accent hue and the
 // rest drop to the de-emphasis gray (colour follows the entity, not rank).
+// opts.onSelect: see attachSelect.
 export function renderBarChartH(container, rows, opts = {}) {
   const t = tokens();
   const width = Math.max(container.clientWidth, 260);
@@ -115,6 +140,7 @@ export function renderBarChartH(container, rows, opts = {}) {
     .attr("role", "img")
     .attr("aria-label", (d) => `${d.label}: ${d.value}`);
   attachTooltip(hits, (d) => `${d.value} sites`, (d) => d.label);
+  attachSelect(hits, opts);
 
   row
     .append("path")
@@ -123,9 +149,7 @@ export function renderBarChartH(container, rows, opts = {}) {
     .attr("d", (d) =>
       roundedRightRect(labelW, y(d.label) + (rowH - barH) / 2, x(d.value), barH, 4)
     )
-    .attr("fill", (d) =>
-      opts.emphasis && d.label !== opts.emphasis ? t.seriesDim : t.series1
-    );
+    .attr("fill", (d) => barFill(t, d, opts.selected));
 
   row
     .filter((d) => d.value > 0)
@@ -143,6 +167,7 @@ export function renderBarChartH(container, rows, opts = {}) {
 
 // Columns over an ordered axis (years, distance bins). Values live in the
 // tooltip and the y-axis ticks, not on every column.
+// opts.selected and opts.onSelect: see attachSelect.
 export function renderColumnChart(container, rows, opts = {}) {
   const t = tokens();
   const width = Math.max(container.clientWidth, 260);
@@ -211,6 +236,7 @@ export function renderColumnChart(container, rows, opts = {}) {
     .attr("role", "img")
     .attr("aria-label", (d) => `${d.label}: ${d.value}`);
   attachTooltip(hits, (d) => `${d.value} sites`, (d) => d.label);
+  attachSelect(hits, opts);
 
   col
     .filter((d) => d.value > 0)
@@ -222,7 +248,7 @@ export function renderColumnChart(container, rows, opts = {}) {
       const h = y(0) - y(d.value);
       return roundedTopRect(barX, y(d.value), barW, h, 4);
     })
-    .attr("fill", t.series1);
+    .attr("fill", (d) => barFill(t, d, opts.selected));
 
   svg
     .selectAll("text.x-label")

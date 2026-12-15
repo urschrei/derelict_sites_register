@@ -8,6 +8,7 @@ import {
   countByArea,
   countByYearAdded,
   countByDistance,
+  distanceBin,
   regridCaseloadToHexes,
 } from "./analysis.js";
 import {
@@ -26,6 +27,7 @@ import {
   setCaseloadData,
   setCaseloadHexes,
   setMapMode,
+  setSiteHighlight,
 } from "./map.js";
 import { renderTable } from "./table.js";
 import { buildIndex, nearestSites } from "./spatial.js";
@@ -34,6 +36,9 @@ import { loadRzlt, rzltMeta } from "./rzlt.js";
 
 const state = { area: "", protected: false, council: false, search: "" };
 let currentView = "derelict";
+// The chart bar whose sites are highlighted on the map:
+// { chart: "area" | "year" | "distance", label }, or null.
+let highlight = null;
 
 let allFeatures = [];
 let areas = [];
@@ -101,10 +106,78 @@ function renderKpis(filtered) {
     : "Clark–Evans nearest-neighbour ratio";
 }
 
+// The test that a site must pass to be in the highlighted bar.
+function highlightTest({ chart, label }) {
+  if (chart === "area") {
+    return (f) => f.properties.administrative_area_name === label;
+  }
+  if (chart === "year") {
+    return (f) => String(f.properties.year_added) === label;
+  }
+  const bin = countByDistance([], maxDistanceKm).findIndex(
+    (row) => row.label === label
+  );
+  return (f) => distanceBin(f, maxDistanceKm) === bin;
+}
+
+const HIGHLIGHT_PHRASES = {
+  area: (label) => `in ${label}`,
+  year: (label) => `added in ${label}`,
+  distance: (label) => `${label} from the Spire`,
+};
+
+function selectBar(chart, label) {
+  const same = highlight?.chart === chart && highlight.label === label;
+  highlight = same ? null : { chart, label };
+  render();
+}
+
+// The area chart counts sites in every area, so with an area filter set the
+// other areas have no points on the map to highlight. In that state a bar
+// selects its area in the filter instead, and the bar of the filtered area
+// clears the filter.
+function selectArea(label) {
+  if (!state.area) {
+    selectBar("area", label);
+    return;
+  }
+  state.area = state.area === label ? "" : label;
+  document.getElementById("filter-area").value = state.area;
+  render();
+}
+
+function renderHighlight(filtered) {
+  const status = document.getElementById("highlight-status");
+  if (!highlight) {
+    setSiteHighlight(null);
+    status.replaceChildren();
+    return;
+  }
+  const ids = filtered.filter(highlightTest(highlight)).map((f) => f.id);
+  setSiteHighlight(ids);
+  const noun = ids.length === 1 ? "site" : "sites";
+  const clear = document.createElement("button");
+  clear.type = "button";
+  clear.className = "text-button";
+  clear.textContent = "Clear highlight";
+  clear.addEventListener("click", () => {
+    highlight = null;
+    render();
+  });
+  status.replaceChildren(
+    `Highlighting ${ids.length} ${noun} ` +
+      `${HIGHLIGHT_PHRASES[highlight.chart](highlight.label)}. `,
+    clear
+  );
+}
+
 function renderCharts(filtered) {
   const areaRows = countByArea(applyFilters({ ignoreArea: true }), areas);
+  const selectedIn = (chart) =>
+    highlight?.chart === chart ? highlight.label : null;
   renderBarChartH(document.getElementById("chart-area"), areaRows, {
-    emphasis: state.area || null,
+    selected: state.area || selectedIn("area"),
+    onSelect: selectArea,
     ariaLabel: "Sites by administrative area",
   });
   renderDataTable(document.getElementById("chart-area-table"), areaRows, [
@@ -115,6 +188,8 @@ function renderCharts(filtered) {
   const yearRows = countByYearAdded(filtered, yearRange[0], yearRange[1]);
   renderColumnChart(document.getElementById("chart-year"), yearRows, {
     labelEvery: Math.max(Math.ceil(yearRows.length / 7), 1),
+    selected: selectedIn("year"),
+    onSelect: (label) => selectBar("year", label),
     ariaLabel: "Additions to the register by year",
   });
   renderDataTable(document.getElementById("chart-year-table"), yearRows, [
@@ -126,6 +201,8 @@ function renderCharts(filtered) {
   renderColumnChart(document.getElementById("chart-distance"), distanceRows, {
     labelEvery: 2,
     shortLabel: (label) => label.split("–")[0],
+    selected: selectedIn("distance"),
+    onSelect: (label) => selectBar("distance", label),
     ariaLabel: "Sites by distance from the Spire",
   });
   renderDataTable(
@@ -142,6 +219,7 @@ function render() {
   renderKpis(filtered);
   renderCharts(filtered);
   updateMapData(filtered, hexDensity(filtered));
+  renderHighlight(filtered);
   renderTable(filtered, focusSite);
   hideTooltip();
 }
@@ -156,6 +234,8 @@ function wireFilters() {
   }
   areaSelect.addEventListener("change", () => {
     state.area = areaSelect.value;
+    // An area filter replaces an area highlight.
+    if (state.area && highlight?.chart === "area") highlight = null;
     render();
   });
 
@@ -186,6 +266,7 @@ function wireFilters() {
     state.protected = false;
     state.council = false;
     state.search = "";
+    highlight = null;
     areaSelect.value = "";
     protectedBox.checked = false;
     councilBox.checked = false;

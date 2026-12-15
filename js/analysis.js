@@ -173,17 +173,22 @@ export function countByYearAdded(features, minYear, maxYear) {
   }));
 }
 
+// The index of the 1 km distance bin for a feature. The last bin also holds
+// any site beyond maxKm.
+export function distanceBin(feature, maxKm) {
+  return Math.min(
+    Math.floor(feature.properties.distance_from_centre_km),
+    maxKm - 1
+  );
+}
+
 export function countByDistance(features, maxKm) {
   const bins = [];
   for (let d = 0; d < maxKm; d++) {
     bins.push({ label: `${d}–${d + 1} km`, value: 0 });
   }
   for (const f of features) {
-    const idx = Math.min(
-      Math.floor(f.properties.distance_from_centre_km),
-      bins.length - 1
-    );
-    bins[idx].value += 1;
+    bins[distanceBin(f, maxKm)].value += 1;
   }
   return bins;
 }

@@ -729,8 +729,20 @@ section {
   display: none;
 }
 
-#locate-status {
+#locate-status,
+#highlight-status {
   color: var(--text-primary);
+}
+
+.text-button {
+  font: inherit;
+  color: var(--text-primary);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
 }
 
 .maplibregl-popup-content {
@@ -897,6 +909,10 @@ section {
 .bar-hit {
   fill: transparent;
   cursor: default;
+}
+
+.bar-hit.selectable {
+  cursor: pointer;
 }
 
 .bar-mark {

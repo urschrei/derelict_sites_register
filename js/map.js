@@ -15,6 +15,8 @@ let currentVacant = { type: "FeatureCollection", features: [] };
 let currentRzlt = { type: "FeatureCollection", features: [] };
 let hexVisible = false;
 let emphasiseProtected = false;
+// Feature ids of the sites that match the selected chart bar, or null.
+let highlightIds = null;
 let mapMode = "register";
 let casesShape = "squares";
 let extrude3d = false;
@@ -149,11 +151,17 @@ function animateHeight(layerId, from, to, duration, onDone) {
 function syncSitePaint() {
   if (!map?.getLayer("sites")) return;
   const t = tokens();
+  map.setLayoutProperty(
+    "sites",
+    "circle-sort-key",
+    highlightIds && mapMode === "register" ? ["case", highlighted(), 1, 0] : 0
+  );
   if (mapMode === "register") {
+    const opacity = highlightIds ? ["case", highlighted(), 1, 0.55] : 1;
     map.setPaintProperty("sites", "circle-color", siteColourExpression());
     map.setPaintProperty("sites", "circle-radius", siteRadiusExpression());
-    map.setPaintProperty("sites", "circle-opacity", 1);
-    map.setPaintProperty("sites", "circle-stroke-opacity", 1);
+    map.setPaintProperty("sites", "circle-opacity", opacity);
+    map.setPaintProperty("sites", "circle-stroke-opacity", opacity);
   } else if (mapMode === "vacant" || mapMode === "rzlt") {
     // The vacant sites and RZLT parcels are different registers; hide the
     // derelict points entirely so they are not read as one dataset.
@@ -272,21 +280,31 @@ const PROTECTED = [
   "Yes",
 ];
 
+function highlighted() {
+  return ["in", ["id"], ["literal", highlightIds]];
+}
+
 // With emphasis on, protected structures keep the ramp colour and everything
-// else drops to the de-emphasis gray.
+// else drops to the de-emphasis gray. A chart highlight applies the same
+// de-emphasis to the sites outside it.
 function siteColourExpression() {
   const t = tokens();
-  return emphasiseProtected
+  const base = emphasiseProtected
     ? ["case", PROTECTED, rampExpression(), t.seriesDim]
     : rampExpression();
+  return highlightIds ? ["case", highlighted(), base, t.seriesDim] : base;
 }
 
 // A "zoom" expression is only valid at the top level of a property, so the
 // protected-structure bump goes inside each interpolation stop rather than
 // around the curve.
 function siteRadiusExpression() {
-  const stop = (radius) =>
+  const protectedStop = (radius) =>
     emphasiseProtected ? ["+", radius, ["case", PROTECTED, 1.5, 0]] : radius;
+  const stop = (radius) =>
+    highlightIds
+      ? ["case", highlighted(), protectedStop(radius + 1), radius - 1.5]
+      : protectedStop(radius);
   return ["interpolate", ["linear"], ["zoom"], 10, stop(4), 14, stop(7)];
 }
 
@@ -1119,6 +1137,18 @@ export function fitToSites(padding = 70) {
     duration: 0,
     maxZoom: 13,
   });
+}
+
+// Highlight the sites with the given feature ids, or clear the highlight
+// with null. A highlight shows only in the register view, so this switches
+// to it.
+export function setSiteHighlight(ids) {
+  highlightIds = ids ? [...ids] : null;
+  if (highlightIds && mapMode !== "register") {
+    setMapMode("register");
+  } else {
+    syncSitePaint();
+  }
 }
 
 export function focusSite(feature) {
