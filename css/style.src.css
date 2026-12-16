@@ -915,6 +915,13 @@ section {
   cursor: pointer;
 }
 
+/* Horizontal drags brush a range; vertical drags still scroll the page. */
+.chart svg.brushable {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 .bar-mark {
   transition: opacity 120ms ease;
 }

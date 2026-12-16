@@ -46,30 +46,139 @@ function attachTooltip(selection, valueOf, labelOf) {
     .on("blur", hideTooltip);
 }
 
-// Make each bar a toggle button when the chart has opts.onSelect. A click,
-// Enter or Space sends the bar label to the handler; the handler decides
-// what a repeated selection does.
-function attachSelect(selection, opts) {
+// Selection. opts.selected is an array of bar labels in chart order, or
+// null. opts.onSelect receives the new array; an empty array clears the
+// selection.
+
+// A selection handler re-renders the chart, which replaces the bar that has
+// keyboard focus. The chart that is drawn next into the same container
+// gives focus to the bar with this label.
+let pendingFocus = null;
+
+function select(container, opts, labels, focusLabel) {
+  pendingFocus = focusLabel == null ? null : { container, label: focusLabel };
+  opts.onSelect(labels);
+}
+
+function restoreFocus(container, hits) {
+  if (pendingFocus?.container !== container) return;
+  const { label } = pendingFocus;
+  pendingFocus = null;
+  hits.filter((d) => d.label === label).node()?.focus();
+}
+
+function isSelected(d, selected) {
+  return selected?.includes(d.label) ?? false;
+}
+
+// A click on the only selected bar clears the selection; a click on any
+// other bar selects that bar alone.
+function clickLabels(d, selected) {
+  const only = selected?.length === 1 && selected[0] === d.label;
+  return only ? [] : [d.label];
+}
+
+// The labels from row index a to row index b, inclusive, in chart order.
+function labelRange(rows, a, b) {
+  return rows.slice(Math.min(a, b), Math.max(a, b) + 1).map((d) => d.label);
+}
+
+// Make each bar a toggle button when the chart has opts.onSelect. Enter or
+// Space selects the bar; so does a click when `click` is true. Charts that
+// brush handle the pointer themselves.
+function attachSelect(container, selection, opts, { click }) {
   if (!opts.onSelect) return;
   selection
     .attr("role", "button")
-    .attr("aria-pressed", (d) => String(d.label === opts.selected))
+    .attr("aria-pressed", (d) => String(isSelected(d, opts.selected)))
     .classed("selectable", true)
-    .on("click", (_, d) => opts.onSelect(d.label))
-    .on("keydown", (event, d) => {
+    .on("keydown.select", (event, d) => {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        opts.onSelect(d.label);
+        select(container, opts, clickLabels(d, opts.selected), d.label);
       }
     });
+  if (click) {
+    selection.on("click", (_, d) =>
+      opts.onSelect(clickLabels(d, opts.selected))
+    );
+  }
 }
 
-// The fill for one bar. When a bar is selected, the other bars drop to the
+// Range selection on an ordered axis. A drag across the columns selects the
+// columns between its start and end; a press and release on one column acts
+// as a click. Shift with the left or right arrow key extends or shrinks the
+// selection from the focused column, keeping its other end fixed.
+// preview(labels) recolours the chart while a drag is in progress;
+// preview(null) restores the colours of the last render.
+function attachBrush(container, svg, hits, rows, x, opts, preview) {
+  if (!opts.onSelect) return;
+  const indexAt = (event) => {
+    const [px] = d3.pointer(event, svg.node());
+    const i = Math.floor((px - x.range()[0]) / x.step());
+    return Math.max(0, Math.min(rows.length - 1, i));
+  };
+  let anchor = null;
+  let current = null;
+
+  hits.on("pointerdown", (event, d) => {
+    if (event.button !== 0) return;
+    anchor = current = rows.indexOf(d);
+    svg.node().setPointerCapture(event.pointerId);
+  });
+  svg
+    .on("pointermove.brush", (event) => {
+      if (anchor === null) return;
+      const i = indexAt(event);
+      if (i === current) return;
+      current = i;
+      const labels = labelRange(rows, anchor, current);
+      const total = d3.sum(rows, (r) => (labels.includes(r.label) ? r.value : 0));
+      preview(labels);
+      showTooltip(event, `${total} sites`, opts.rangeLabel(labels));
+    })
+    .on("pointerup.brush", () => {
+      if (anchor === null) return;
+      const labels =
+        anchor === current
+          ? clickLabels(rows[anchor], opts.selected)
+          : labelRange(rows, anchor, current);
+      anchor = current = null;
+      opts.onSelect(labels);
+    })
+    .on("pointercancel.brush", () => {
+      anchor = current = null;
+      preview(null);
+      hideTooltip();
+    });
+
+  hits.on("keydown.brush", (event, d) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!event.shiftKey || !step) return;
+    event.preventDefault();
+    const i = rows.indexOf(d);
+    const next = Math.max(0, Math.min(rows.length - 1, i + step));
+    const selected = rows
+      .map((r, k) => (isSelected(r, opts.selected) ? k : -1))
+      .filter((k) => k >= 0);
+    let fixed = i;
+    if (selected.includes(i)) {
+      const lo = selected[0];
+      const hi = selected.at(-1);
+      fixed = i === lo ? hi : lo;
+    }
+    select(container, opts, labelRange(rows, fixed, next), rows[next].label);
+  });
+}
+
+// The fill for one bar. When bars are selected, the others drop to the
 // de-emphasis gray. With an overlay, every full bar is gray and the overlay
 // carries the series hue, as the highlighted sites do on the map.
 function barFill(t, d, selected, overlaid) {
   if (overlaid) return t.seriesDim;
-  return selected && d.label !== selected ? t.seriesDim : t.series1;
+  return selected?.length && !isSelected(d, selected)
+    ? t.seriesDim
+    : t.series1;
 }
 
 // Rows can carry an `overlay` count: the part of the bar that is in the
@@ -100,9 +209,9 @@ function roundedTopRect(x, y, w, h, r) {
 }
 
 // Horizontal bars: one row per category, value label at the bar tip.
-// opts.selected: when set, only that category keeps the accent hue and the
-// rest drop to the de-emphasis gray (colour follows the entity, not rank).
-// opts.onSelect: see attachSelect.
+// opts.selected: when set, only those categories keep the accent hue and
+// the rest drop to the de-emphasis gray (colour follows the entity, not
+// rank). opts.onSelect: see attachSelect.
 export function renderBarChartH(container, rows, opts = {}) {
   const t = tokens();
   const width = Math.max(container.clientWidth, 260);
@@ -159,7 +268,7 @@ export function renderBarChartH(container, rows, opts = {}) {
     .attr("role", "img")
     .attr("aria-label", ariaValue);
   attachTooltip(hits, tipValue, (d) => d.label);
-  attachSelect(hits, opts);
+  attachSelect(container, hits, opts, { click: true });
 
   row
     .append("path")
@@ -192,11 +301,14 @@ export function renderBarChartH(container, rows, opts = {}) {
     .text((d) => (d.overlay == null ? d.value : `${d.overlay} of ${d.value}`));
 
   container.replaceChildren(svg.node());
+  restoreFocus(container, hits);
 }
 
 // Columns over an ordered axis (years, distance bins). Values live in the
 // tooltip and the y-axis ticks, not on every column.
-// opts.selected and opts.onSelect: see attachSelect.
+// opts.selected and opts.onSelect: see the selection functions above.
+// opts.rangeLabel(labels): the text for a range of columns, shown while a
+// drag is in progress.
 export function renderColumnChart(container, rows, opts = {}) {
   const t = tokens();
   const width = Math.max(container.clientWidth, 260);
@@ -227,7 +339,8 @@ export function renderColumnChart(container, rows, opts = {}) {
     .attr("width", width)
     .attr("height", height)
     .attr("role", "img")
-    .attr("aria-label", opts.ariaLabel ?? "Column chart");
+    .attr("aria-label", opts.ariaLabel ?? "Column chart")
+    .classed("brushable", Boolean(opts.onSelect));
 
   const ticks = y.ticks(4);
   const grid = svg.selectAll("g.tick").data(ticks).join("g");
@@ -266,7 +379,7 @@ export function renderColumnChart(container, rows, opts = {}) {
     .attr("role", "img")
     .attr("aria-label", ariaValue);
   attachTooltip(hits, tipValue, (d) => d.label);
-  attachSelect(hits, opts);
+  attachSelect(container, hits, opts, { click: false });
 
   const column = (value) => (d) => {
     const barX = x(d.label) + (x.bandwidth() - barW) / 2;
@@ -274,7 +387,7 @@ export function renderColumnChart(container, rows, opts = {}) {
     return roundedTopRect(barX, y(value(d)), barW, h, 4);
   };
 
-  col
+  const marks = col
     .filter((d) => d.value > 0)
     .append("path")
     .attr("class", "bar-mark")
@@ -282,13 +395,22 @@ export function renderColumnChart(container, rows, opts = {}) {
     .attr("d", column((d) => d.value))
     .attr("fill", (d) => barFill(t, d, opts.selected, overlay));
 
-  col
+  const overlayMarks = col
     .filter((d) => d.overlay > 0)
     .append("path")
     .attr("class", "bar-mark")
     .attr("pointer-events", "none")
     .attr("d", column((d) => d.overlay))
     .attr("fill", t.series1);
+
+  attachBrush(container, svg, hits, rows, x, opts, (labels) => {
+    overlayMarks.attr("display", labels ? "none" : null);
+    marks.attr("fill", (d) =>
+      labels
+        ? barFill(t, d, labels, false)
+        : barFill(t, d, opts.selected, overlay)
+    );
+  });
 
   svg
     .selectAll("text.x-label")
@@ -303,6 +425,7 @@ export function renderColumnChart(container, rows, opts = {}) {
     .text((d) => (opts.shortLabel ? opts.shortLabel(d.label) : d.label));
 
   container.replaceChildren(svg.node());
+  restoreFocus(container, hits);
 }
 
 // The WCAG-clean twin: a small table with the same aggregates as the chart.

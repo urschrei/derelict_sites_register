@@ -36,8 +36,10 @@ import { loadRzlt, rzltMeta } from "./rzlt.js";
 
 const state = { area: "", protected: false, council: false, search: "" };
 let currentView = "derelict";
-// The chart bar whose sites are highlighted on the map:
-// { chart: "area" | "year" | "distance", label }, or null.
+// The chart bars whose sites are highlighted on the map:
+// { chart: "area" | "year" | "distance", labels }, or null. The year and
+// distance charts can select a range of adjacent bars; labels are in chart
+// order.
 let highlight = null;
 
 let allFeatures = [];
@@ -106,29 +108,42 @@ function renderKpis(filtered) {
     : "Clark–Evans nearest-neighbour ratio";
 }
 
-// The test that a site must pass to be in the highlighted bar.
-function highlightTest({ chart, label }) {
+// The test that a site must pass to be in the highlighted bars.
+function highlightTest({ chart, labels }) {
   if (chart === "area") {
-    return (f) => f.properties.administrative_area_name === label;
+    return (f) => labels.includes(f.properties.administrative_area_name);
   }
   if (chart === "year") {
-    return (f) => String(f.properties.year_added) === label;
+    return (f) => labels.includes(String(f.properties.year_added));
   }
-  const bin = countByDistance([], maxDistanceKm).findIndex(
-    (row) => row.label === label
+  const bins = new Set(
+    countByDistance([], maxDistanceKm)
+      .map((row, i) => (labels.includes(row.label) ? i : -1))
+      .filter((i) => i >= 0)
   );
-  return (f) => distanceBin(f, maxDistanceKm) === bin;
+  return (f) => bins.has(distanceBin(f, maxDistanceKm));
+}
+
+// A short text for one bar or a range of bars: "2015", "2014–2017",
+// "2–3 km", "0–3 km".
+function describeLabels(chart, labels) {
+  const first = labels[0];
+  const last = labels.at(-1);
+  if (labels.length === 1) return first;
+  if (chart === "distance") {
+    return `${first.split("–")[0]}–${last.split("–")[1]}`;
+  }
+  return `${first}–${last}`;
 }
 
 const HIGHLIGHT_PHRASES = {
-  area: (label) => `in ${label}`,
-  year: (label) => `added in ${label}`,
-  distance: (label) => `${label} from the Spire`,
+  area: (text) => `in ${text}`,
+  year: (text) => `added in ${text}`,
+  distance: (text) => `${text} from the Spire`,
 };
 
-function selectBar(chart, label) {
-  const same = highlight?.chart === chart && highlight.label === label;
-  highlight = same ? null : { chart, label };
+function selectBars(chart, labels) {
+  highlight = labels.length ? { chart, labels } : null;
   render();
 }
 
@@ -136,12 +151,12 @@ function selectBar(chart, label) {
 // other areas have no points on the map to highlight. In that state a bar
 // selects its area in the filter instead, and the bar of the filtered area
 // clears the filter.
-function selectArea(label) {
+function selectArea(labels) {
   if (!state.area) {
-    selectBar("area", label);
+    selectBars("area", labels);
     return;
   }
-  state.area = state.area === label ? "" : label;
+  state.area = labels[0] ?? "";
   document.getElementById("filter-area").value = state.area;
   render();
 }
@@ -179,7 +194,9 @@ function renderHighlight(filtered) {
   });
   status.replaceChildren(
     `Highlighting ${ids.length} ${noun} ` +
-      `${HIGHLIGHT_PHRASES[highlight.chart](highlight.label)}. ` +
+      `${HIGHLIGHT_PHRASES[highlight.chart](
+        describeLabels(highlight.chart, highlight.labels)
+      )}. ` +
       "The other charts show where they fall. ",
     clear
   );
@@ -193,9 +210,9 @@ function renderCharts(filtered) {
     () => countByArea(subset, areas)
   );
   const selectedIn = (chart) =>
-    highlight?.chart === chart ? highlight.label : null;
+    highlight?.chart === chart ? highlight.labels : null;
   renderBarChartH(document.getElementById("chart-area"), areaRows, {
-    selected: state.area || selectedIn("area"),
+    selected: state.area ? [state.area] : selectedIn("area"),
     onSelect: selectArea,
     ariaLabel: "Sites by administrative area",
   });
@@ -214,7 +231,8 @@ function renderCharts(filtered) {
   renderColumnChart(document.getElementById("chart-year"), yearRows, {
     labelEvery: Math.max(Math.ceil(yearRows.length / 7), 1),
     selected: selectedIn("year"),
-    onSelect: (label) => selectBar("year", label),
+    onSelect: (labels) => selectBars("year", labels),
+    rangeLabel: (labels) => describeLabels("year", labels),
     ariaLabel: "Additions to the register by year",
   });
   renderDataTable(
@@ -233,7 +251,8 @@ function renderCharts(filtered) {
     labelEvery: 2,
     shortLabel: (label) => label.split("–")[0],
     selected: selectedIn("distance"),
-    onSelect: (label) => selectBar("distance", label),
+    onSelect: (labels) => selectBars("distance", labels),
+    rangeLabel: (labels) => describeLabels("distance", labels),
     ariaLabel: "Sites by distance from the Spire",
   });
   renderDataTable(
