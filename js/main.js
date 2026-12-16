@@ -28,6 +28,7 @@ import {
   setCaseloadHexes,
   setMapMode,
   setSiteHighlight,
+  setLocationFlags,
 } from "./map.js";
 import { renderTable } from "./table.js";
 import { buildIndex, nearestSites } from "./spatial.js";
@@ -486,6 +487,16 @@ function loadCaseload() {
     });
 }
 
+// Sites whose point is outside the city boundary, written by the refresh
+// workflow. The map shows a note in their popups.
+function loadLocationChecks() {
+  return fetch("data/location_checks.json")
+    .then((response) => (response.ok ? response.json() : null))
+    .then((checks) => {
+      if (checks?.outside_city) setLocationFlags(checks.outside_city);
+    });
+}
+
 function describeRegisterChange(change) {
   if (!change) return "not recorded";
   const parts = [];
@@ -595,6 +606,7 @@ async function init() {
   render();
   loadCaseload();
   loadChangelog();
+  loadLocationChecks();
   loadVacant().then(() => {
     if (currentView === "vacant") renderHeaderMeta();
   });

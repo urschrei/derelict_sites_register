@@ -17,6 +17,8 @@ let hexVisible = false;
 let emphasiseProtected = false;
 // Feature ids of the sites that match the selected chart bar, or null.
 let highlightIds = null;
+// Location check results by site reference (see scripts/check_locations.py).
+let locationFlags = new Map();
 let mapMode = "register";
 let casesShape = "squares";
 let extrude3d = false;
@@ -593,6 +595,20 @@ function popupContent(props) {
   address.textContent = props.full_address ?? "";
   wrap.append(address);
 
+  const flag = locationFlags.get(props.derelict_site_reference_number);
+  if (flag) {
+    const note = document.createElement("div");
+    note.className = "popup-note";
+    const title = document.createElement("strong");
+    title.textContent = "Location may be wrong";
+    note.append(
+      title,
+      ` The council's data places this point ${flag.outside_boundary_m}\u00a0m ` +
+        "outside the city boundary."
+    );
+    wrap.append(note);
+  }
+
   const added = props.date_added_to_the_derelict_sites_register;
   if (added) {
     const line = document.createElement("div");
@@ -1137,6 +1153,13 @@ export function fitToSites(padding = 70) {
     duration: 0,
     maxZoom: 13,
   });
+}
+
+// Set the location check results: the `outside_city` entries of
+// data/location_checks.json. Popups opened after this call show a note on
+// flagged sites.
+export function setLocationFlags(entries) {
+  locationFlags = new Map(entries.map((entry) => [entry.reference, entry]));
 }
 
 // Highlight the sites with the given feature ids, or clear the highlight

@@ -812,6 +812,20 @@ section {
   margin: 0.08rem 0;
 }
 
+.popup-note {
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  margin: 0.4rem 0;
+  padding: 0.35rem 0.55rem;
+  border-left: 3px solid var(--text-secondary);
+  border-radius: 0 4px 4px 0;
+  background: color-mix(in srgb, var(--text-muted) 10%, transparent);
+}
+
+.popup-note strong {
+  font-weight: 600;
+}
+
 .popup-desc {
   font-size: 0.8rem;
   color: var(--text-muted);
