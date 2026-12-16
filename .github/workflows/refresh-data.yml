@@ -18,6 +18,13 @@ jobs:
       - name: Fetch latest register data
         run: python3 scripts/fetch_data.py
 
+      # Flags register points outside the city's statutory boundary in
+      # data/location_checks.json, and as warnings on the run. It moves no
+      # point. The file changes only when a flagged site is added, removed,
+      # or moved.
+      - name: Check site locations
+        run: python3 scripts/check_locations.py
+
       - name: Fetch latest vacant sites data
         run: python3 scripts/fetch_vacant_sites.py
 
