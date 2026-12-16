@@ -36,11 +36,12 @@ import { loadRzlt, rzltMeta } from "./rzlt.js";
 
 const state = { area: "", protected: false, council: false, search: "" };
 let currentView = "derelict";
-// The chart bars whose sites are highlighted on the map:
-// { chart: "area" | "year" | "distance", labels }, or null. The year and
-// distance charts can select a range of adjacent bars; labels are in chart
-// order.
-let highlight = null;
+// The selected bars of each chart: { area?, year?, distance? }, each an
+// array of bar labels in chart order. The year and distance charts can
+// select a range of adjacent bars. A site is highlighted on the map when it
+// is in a selected bar of every chart that has a selection.
+let selections = {};
+const CHARTS = ["area", "year", "distance"];
 
 let allFeatures = [];
 let areas = [];
@@ -108,8 +109,8 @@ function renderKpis(filtered) {
     : "Clark–Evans nearest-neighbour ratio";
 }
 
-// The test that a site must pass to be in the highlighted bars.
-function highlightTest({ chart, labels }) {
+// The test that a site must pass to be in the selected bars of one chart.
+function selectionTest(chart, labels) {
   if (chart === "area") {
     return (f) => labels.includes(f.properties.administrative_area_name);
   }
@@ -124,6 +125,18 @@ function highlightTest({ chart, labels }) {
   return (f) => bins.has(distanceBin(f, maxDistanceKm));
 }
 
+function selectedCharts() {
+  return CHARTS.filter((chart) => selections[chart]);
+}
+
+// The test for every selection, except the selection of chart `except`.
+function selectionsTest(except = null) {
+  const tests = selectedCharts()
+    .filter((chart) => chart !== except)
+    .map((chart) => selectionTest(chart, selections[chart]));
+  return (f) => tests.every((test) => test(f));
+}
+
 // A short text for one bar or a range of bars: "2015", "2014–2017",
 // "2–3 km", "0–3 km".
 function describeLabels(chart, labels) {
@@ -136,14 +149,30 @@ function describeLabels(chart, labels) {
   return `${first}–${last}`;
 }
 
-const HIGHLIGHT_PHRASES = {
+const SELECTION_PHRASES = {
   area: (text) => `in ${text}`,
   year: (text) => `added in ${text}`,
   distance: (text) => `${text} from the Spire`,
 };
 
+function describeSelection(chart) {
+  return SELECTION_PHRASES[chart](describeLabels(chart, selections[chart]));
+}
+
+// "a", "a and b", "a, b and c".
+function joinPhrases(phrases) {
+  if (phrases.length < 2) return phrases.join("");
+  return `${phrases.slice(0, -1).join(", ")} and ${phrases.at(-1)}`;
+}
+
 function selectBars(chart, labels) {
-  highlight = labels.length ? { chart, labels } : null;
+  if (labels.length) {
+    selections = { ...selections, [chart]: labels };
+  } else {
+    selections = Object.fromEntries(
+      Object.entries(selections).filter(([key]) => key !== chart)
+    );
+  }
   render();
 }
 
@@ -161,58 +190,80 @@ function selectArea(labels) {
   render();
 }
 
-// The filtered sites in the highlighted bar, or null with no highlight.
-function highlightedSites(filtered) {
-  return highlight ? filtered.filter(highlightTest(highlight)) : null;
-}
-
-// Add to each row the count of highlighted sites in it. The chart that holds
-// the highlight gets no overlay: its selected bar already is the set.
-function withOverlay(chart, rows, countOf) {
-  if (!highlight || highlight.chart === chart) return rows;
-  const counts = new Map(countOf().map((row) => [row.label, row.value]));
+// Add to each row of a chart the count of sites in it that match the
+// selections of the other charts. A chart gets no overlay when no other
+// chart has a selection.
+function withOverlay(chart, rows, filtered, count) {
+  if (!selectedCharts().some((other) => other !== chart)) return rows;
+  const matching = filtered.filter(selectionsTest(chart));
+  const counts = new Map(count(matching).map((row) => [row.label, row.value]));
   return rows.map((row) => ({ ...row, overlay: counts.get(row.label) ?? 0 }));
 }
 
+// The heading of a chart's overlay column in its data table.
+function overlayHeading(chart) {
+  return selections[chart] ? "Match other selections" : "Highlighted";
+}
+
+function chipButton(text, label, onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "chip";
+  button.textContent = text;
+  button.setAttribute("aria-label", label);
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+// The status line says what is highlighted; the chips below it remove one
+// selection each. After a removal, focus goes to the first chip that
+// remains.
 function renderHighlight(filtered) {
   const status = document.getElementById("highlight-status");
-  if (!highlight) {
+  const chips = document.getElementById("highlight-chips");
+  const charts = selectedCharts();
+  if (!charts.length) {
     setSiteHighlight(null);
     status.replaceChildren();
+    chips.replaceChildren();
     return;
   }
-  const ids = highlightedSites(filtered).map((f) => f.id);
+  const ids = filtered.filter(selectionsTest()).map((f) => f.id);
   setSiteHighlight(ids);
   const noun = ids.length === 1 ? "site" : "sites";
-  const clear = document.createElement("button");
-  clear.type = "button";
-  clear.className = "text-button";
-  clear.textContent = "Clear highlight";
-  clear.addEventListener("click", () => {
-    highlight = null;
-    render();
-  });
-  status.replaceChildren(
+  status.textContent =
     `Highlighting ${ids.length} ${noun} ` +
-      `${HIGHLIGHT_PHRASES[highlight.chart](
-        describeLabels(highlight.chart, highlight.labels)
-      )}. ` +
-      "The other charts show where they fall. ",
-    clear
-  );
+    `${joinPhrases(charts.map(describeSelection))}. ` +
+    "The charts show where they fall.";
+
+  const refocus = () => chips.querySelector("button")?.focus();
+  const buttons = charts.map((chart) => {
+    const text = describeSelection(chart);
+    return chipButton(`${text} ×`, `Remove: ${text}`, () => {
+      selectBars(chart, []);
+      refocus();
+    });
+  });
+  if (charts.length > 1) {
+    buttons.push(
+      chipButton("Clear all", "Clear all selections", () => {
+        selections = {};
+        render();
+      })
+    );
+  }
+  chips.replaceChildren(...buttons);
 }
 
 function renderCharts(filtered) {
-  const subset = highlightedSites(filtered);
   const areaRows = withOverlay(
     "area",
     countByArea(applyFilters({ ignoreArea: true }), areas),
-    () => countByArea(subset, areas)
+    filtered,
+    (sites) => countByArea(sites, areas)
   );
-  const selectedIn = (chart) =>
-    highlight?.chart === chart ? highlight.labels : null;
   renderBarChartH(document.getElementById("chart-area"), areaRows, {
-    selected: state.area ? [state.area] : selectedIn("area"),
+    selected: state.area ? [state.area] : (selections.area ?? null),
     onSelect: selectArea,
     ariaLabel: "Sites by administrative area",
   });
@@ -220,17 +271,18 @@ function renderCharts(filtered) {
     document.getElementById("chart-area-table"),
     areaRows,
     ["Area", "Sites"],
-    "Highlighted"
+    overlayHeading("area")
   );
 
   const yearRows = withOverlay(
     "year",
     countByYearAdded(filtered, yearRange[0], yearRange[1]),
-    () => countByYearAdded(subset, yearRange[0], yearRange[1])
+    filtered,
+    (sites) => countByYearAdded(sites, yearRange[0], yearRange[1])
   );
   renderColumnChart(document.getElementById("chart-year"), yearRows, {
     labelEvery: Math.max(Math.ceil(yearRows.length / 7), 1),
-    selected: selectedIn("year"),
+    selected: selections.year ?? null,
     onSelect: (labels) => selectBars("year", labels),
     rangeLabel: (labels) => describeLabels("year", labels),
     ariaLabel: "Additions to the register by year",
@@ -239,18 +291,19 @@ function renderCharts(filtered) {
     document.getElementById("chart-year-table"),
     yearRows,
     ["Year", "Sites added"],
-    "Highlighted"
+    overlayHeading("year")
   );
 
   const distanceRows = withOverlay(
     "distance",
     countByDistance(filtered, maxDistanceKm),
-    () => countByDistance(subset, maxDistanceKm)
+    filtered,
+    (sites) => countByDistance(sites, maxDistanceKm)
   );
   renderColumnChart(document.getElementById("chart-distance"), distanceRows, {
     labelEvery: 2,
     shortLabel: (label) => label.split("–")[0],
-    selected: selectedIn("distance"),
+    selected: selections.distance ?? null,
     onSelect: (labels) => selectBars("distance", labels),
     rangeLabel: (labels) => describeLabels("distance", labels),
     ariaLabel: "Sites by distance from the Spire",
@@ -259,7 +312,7 @@ function renderCharts(filtered) {
     document.getElementById("chart-distance-table"),
     distanceRows,
     ["Distance", "Sites"],
-    "Highlighted"
+    overlayHeading("distance")
   );
 }
 
@@ -285,9 +338,9 @@ function wireFilters() {
   }
   areaSelect.addEventListener("change", () => {
     state.area = areaSelect.value;
-    // An area filter replaces an area highlight.
-    if (state.area && highlight?.chart === "area") highlight = null;
-    render();
+    // An area filter replaces an area selection.
+    if (state.area) selectBars("area", []);
+    else render();
   });
 
   const protectedBox = document.getElementById("filter-protected");
@@ -317,7 +370,7 @@ function wireFilters() {
     state.protected = false;
     state.council = false;
     state.search = "";
-    highlight = null;
+    selections = {};
     areaSelect.value = "";
     protectedBox.checked = false;
     councilBox.checked = false;

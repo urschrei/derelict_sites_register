@@ -181,20 +181,29 @@ function barFill(t, d, selected, overlaid) {
     : t.series1;
 }
 
-// Rows can carry an `overlay` count: the part of the bar that is in the
-// highlighted set of sites.
+// Rows can carry an `overlay` count: the part of the bar that matches the
+// selections of the other charts. In a chart with no selection of its own,
+// or in one of its selected bars, the overlay is the highlighted set.
+// In its other bars the overlay is faded.
 function hasOverlay(rows) {
   return rows.some((d) => d.overlay != null);
 }
 
-function tipValue(d) {
-  return d.overlay == null
-    ? `${d.value} sites`
-    : `${d.overlay} of ${d.value} sites highlighted`;
+function overlayHighlighted(d, selected) {
+  return !selected?.length || isSelected(d, selected);
 }
 
-function ariaValue(d) {
-  return `${d.label}: ${tipValue(d)}`;
+const FADED_OVERLAY = 0.4;
+
+function overlayOpacity(d, selected) {
+  return overlayHighlighted(d, selected) ? 1 : FADED_OVERLAY;
+}
+
+function tipValue(d, selected) {
+  if (d.overlay == null) return `${d.value} sites`;
+  return overlayHighlighted(d, selected)
+    ? `${d.overlay} of ${d.value} sites highlighted`
+    : `${d.overlay} of ${d.value} sites match the other selections`;
 }
 
 // Rounded at the data end only, square at the baseline.
@@ -266,8 +275,8 @@ export function renderBarChartH(container, rows, opts = {}) {
     .attr("height", rowH)
     .attr("tabindex", 0)
     .attr("role", "img")
-    .attr("aria-label", ariaValue);
-  attachTooltip(hits, tipValue, (d) => d.label);
+    .attr("aria-label", (d) => `${d.label}: ${tipValue(d, opts.selected)}`);
+  attachTooltip(hits, (d) => tipValue(d, opts.selected), (d) => d.label);
   attachSelect(container, hits, opts, { click: true });
 
   row
@@ -287,7 +296,23 @@ export function renderBarChartH(container, rows, opts = {}) {
     .attr("d", (d) =>
       roundedRightRect(labelW, y(d.label) + (rowH - barH) / 2, x(d.overlay), barH, 4)
     )
-    .attr("fill", t.series1);
+    .attr("fill", t.series1)
+    .attr("fill-opacity", (d) => overlayOpacity(d, opts.selected));
+
+  // With an overlay, bar colour no longer shows which bars are selected, so
+  // a tick at the baseline marks them.
+  if (overlay) {
+    row
+      .filter((d) => isSelected(d, opts.selected))
+      .append("rect")
+      .attr("class", "selection-tick")
+      .attr("pointer-events", "none")
+      .attr("x", labelW - 5)
+      .attr("y", (d) => y(d.label) + (rowH - barH) / 2)
+      .attr("width", 3)
+      .attr("height", barH)
+      .attr("fill", t.series1);
+  }
 
   row
     .filter((d) => d.value > 0)
@@ -377,14 +402,14 @@ export function renderColumnChart(container, rows, opts = {}) {
     .attr("height", plotH + axisBand)
     .attr("tabindex", 0)
     .attr("role", "img")
-    .attr("aria-label", ariaValue);
-  attachTooltip(hits, tipValue, (d) => d.label);
+    .attr("aria-label", (d) => `${d.label}: ${tipValue(d, opts.selected)}`);
+  attachTooltip(hits, (d) => tipValue(d, opts.selected), (d) => d.label);
   attachSelect(container, hits, opts, { click: false });
 
+  const barX = (d) => x(d.label) + (x.bandwidth() - barW) / 2;
   const column = (value) => (d) => {
-    const barX = x(d.label) + (x.bandwidth() - barW) / 2;
     const h = y(0) - y(value(d));
-    return roundedTopRect(barX, y(value(d)), barW, h, 4);
+    return roundedTopRect(barX(d), y(value(d)), barW, h, 4);
   };
 
   const marks = col
@@ -401,10 +426,26 @@ export function renderColumnChart(container, rows, opts = {}) {
     .attr("class", "bar-mark")
     .attr("pointer-events", "none")
     .attr("d", column((d) => d.overlay))
-    .attr("fill", t.series1);
+    .attr("fill", t.series1)
+    .attr("fill-opacity", (d) => overlayOpacity(d, opts.selected));
+
+  // See the selection tick in renderBarChartH.
+  const selectionTicks = overlay
+    ? col
+        .filter((d) => isSelected(d, opts.selected))
+        .append("rect")
+        .attr("class", "selection-tick")
+        .attr("pointer-events", "none")
+        .attr("x", barX)
+        .attr("y", y(0) + 2)
+        .attr("width", barW)
+        .attr("height", 3)
+        .attr("fill", t.series1)
+    : null;
 
   attachBrush(container, svg, hits, rows, x, opts, (labels) => {
     overlayMarks.attr("display", labels ? "none" : null);
+    selectionTicks?.attr("display", labels ? "none" : null);
     marks.attr("fill", (d) =>
       labels
         ? barFill(t, d, labels, false)
