@@ -65,9 +65,27 @@ function attachSelect(selection, opts) {
 }
 
 // The fill for one bar. When a bar is selected, the other bars drop to the
-// de-emphasis gray.
-function barFill(t, d, selected) {
+// de-emphasis gray. With an overlay, every full bar is gray and the overlay
+// carries the series hue, as the highlighted sites do on the map.
+function barFill(t, d, selected, overlaid) {
+  if (overlaid) return t.seriesDim;
   return selected && d.label !== selected ? t.seriesDim : t.series1;
+}
+
+// Rows can carry an `overlay` count: the part of the bar that is in the
+// highlighted set of sites.
+function hasOverlay(rows) {
+  return rows.some((d) => d.overlay != null);
+}
+
+function tipValue(d) {
+  return d.overlay == null
+    ? `${d.value} sites`
+    : `${d.overlay} of ${d.value} sites highlighted`;
+}
+
+function ariaValue(d) {
+  return `${d.label}: ${tipValue(d)}`;
 }
 
 // Rounded at the data end only, square at the baseline.
@@ -91,7 +109,8 @@ export function renderBarChartH(container, rows, opts = {}) {
   const rowH = 30;
   const barH = 18;
   const labelW = Math.min(120, width * 0.35);
-  const valueW = 34;
+  const overlay = hasOverlay(rows);
+  const valueW = overlay ? 64 : 34;
   const padTop = 4;
   const height = rows.length * rowH + padTop * 2;
   const maxValue = d3.max(rows, (d) => d.value) || 1;
@@ -138,8 +157,8 @@ export function renderBarChartH(container, rows, opts = {}) {
     .attr("height", rowH)
     .attr("tabindex", 0)
     .attr("role", "img")
-    .attr("aria-label", (d) => `${d.label}: ${d.value}`);
-  attachTooltip(hits, (d) => `${d.value} sites`, (d) => d.label);
+    .attr("aria-label", ariaValue);
+  attachTooltip(hits, tipValue, (d) => d.label);
   attachSelect(hits, opts);
 
   row
@@ -149,7 +168,17 @@ export function renderBarChartH(container, rows, opts = {}) {
     .attr("d", (d) =>
       roundedRightRect(labelW, y(d.label) + (rowH - barH) / 2, x(d.value), barH, 4)
     )
-    .attr("fill", (d) => barFill(t, d, opts.selected));
+    .attr("fill", (d) => barFill(t, d, opts.selected, overlay));
+
+  row
+    .filter((d) => d.overlay > 0)
+    .append("path")
+    .attr("class", "bar-mark")
+    .attr("pointer-events", "none")
+    .attr("d", (d) =>
+      roundedRightRect(labelW, y(d.label) + (rowH - barH) / 2, x(d.overlay), barH, 4)
+    )
+    .attr("fill", t.series1);
 
   row
     .filter((d) => d.value > 0)
@@ -160,7 +189,7 @@ export function renderBarChartH(container, rows, opts = {}) {
     .attr("fill", t.textPrimary)
     .attr("font-size", 12)
     .attr("font-weight", 600)
-    .text((d) => d.value);
+    .text((d) => (d.overlay == null ? d.value : `${d.overlay} of ${d.value}`));
 
   container.replaceChildren(svg.node());
 }
@@ -178,6 +207,7 @@ export function renderColumnChart(container, rows, opts = {}) {
   const height = padTop + plotH + axisBand;
   const maxValue = d3.max(rows, (d) => d.value) || 1;
   const labelEvery = opts.labelEvery ?? 1;
+  const overlay = hasOverlay(rows);
 
   const y = d3
     .scaleLinear()
@@ -234,21 +264,31 @@ export function renderColumnChart(container, rows, opts = {}) {
     .attr("height", plotH + axisBand)
     .attr("tabindex", 0)
     .attr("role", "img")
-    .attr("aria-label", (d) => `${d.label}: ${d.value}`);
-  attachTooltip(hits, (d) => `${d.value} sites`, (d) => d.label);
+    .attr("aria-label", ariaValue);
+  attachTooltip(hits, tipValue, (d) => d.label);
   attachSelect(hits, opts);
+
+  const column = (value) => (d) => {
+    const barX = x(d.label) + (x.bandwidth() - barW) / 2;
+    const h = y(0) - y(value(d));
+    return roundedTopRect(barX, y(value(d)), barW, h, 4);
+  };
 
   col
     .filter((d) => d.value > 0)
     .append("path")
     .attr("class", "bar-mark")
     .attr("pointer-events", "none")
-    .attr("d", (d) => {
-      const barX = x(d.label) + (x.bandwidth() - barW) / 2;
-      const h = y(0) - y(d.value);
-      return roundedTopRect(barX, y(d.value), barW, h, 4);
-    })
-    .attr("fill", (d) => barFill(t, d, opts.selected));
+    .attr("d", column((d) => d.value))
+    .attr("fill", (d) => barFill(t, d, opts.selected, overlay));
+
+  col
+    .filter((d) => d.overlay > 0)
+    .append("path")
+    .attr("class", "bar-mark")
+    .attr("pointer-events", "none")
+    .attr("d", column((d) => d.overlay))
+    .attr("fill", t.series1);
 
   svg
     .selectAll("text.x-label")
@@ -266,13 +306,16 @@ export function renderColumnChart(container, rows, opts = {}) {
 }
 
 // The WCAG-clean twin: a small table with the same aggregates as the chart.
-export function renderDataTable(container, rows, columns) {
+// Rows with an overlay get a third column, headed overlayHeading.
+export function renderDataTable(container, rows, columns, overlayHeading) {
+  const overlay = hasOverlay(rows);
+  const headings = overlay ? [...columns, overlayHeading] : columns;
   const table = d3.create("table");
   table
     .append("thead")
     .append("tr")
     .selectAll("th")
-    .data(columns)
+    .data(headings)
     .join("th")
     .attr("scope", "col")
     .text((d) => d);
@@ -282,7 +325,11 @@ export function renderDataTable(container, rows, columns) {
     .data(rows)
     .join("tr")
     .selectAll("td")
-    .data((d) => [d.label, String(d.value)])
+    .data((d) =>
+      overlay
+        ? [d.label, String(d.value), String(d.overlay)]
+        : [d.label, String(d.value)]
+    )
     .join("td")
     .text((d) => d);
   container.replaceChildren(table.node());

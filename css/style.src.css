@@ -899,8 +899,8 @@ section {
   font-weight: 400;
 }
 
-.chart-data td:last-child,
-.chart-data th:last-child {
+.chart-data td:not(:first-child),
+.chart-data th:not(:first-child) {
   text-align: right;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -919,8 +919,8 @@ section {
   transition: opacity 120ms ease;
 }
 
-.bar-hit:hover + .bar-mark,
-.bar-hit:focus-visible + .bar-mark {
+.bar-hit:hover ~ .bar-mark,
+.bar-hit:focus-visible ~ .bar-mark {
   opacity: 0.75;
 }
 

@@ -146,6 +146,19 @@ function selectArea(label) {
   render();
 }
 
+// The filtered sites in the highlighted bar, or null with no highlight.
+function highlightedSites(filtered) {
+  return highlight ? filtered.filter(highlightTest(highlight)) : null;
+}
+
+// Add to each row the count of highlighted sites in it. The chart that holds
+// the highlight gets no overlay: its selected bar already is the set.
+function withOverlay(chart, rows, countOf) {
+  if (!highlight || highlight.chart === chart) return rows;
+  const counts = new Map(countOf().map((row) => [row.label, row.value]));
+  return rows.map((row) => ({ ...row, overlay: counts.get(row.label) ?? 0 }));
+}
+
 function renderHighlight(filtered) {
   const status = document.getElementById("highlight-status");
   if (!highlight) {
@@ -153,7 +166,7 @@ function renderHighlight(filtered) {
     status.replaceChildren();
     return;
   }
-  const ids = filtered.filter(highlightTest(highlight)).map((f) => f.id);
+  const ids = highlightedSites(filtered).map((f) => f.id);
   setSiteHighlight(ids);
   const noun = ids.length === 1 ? "site" : "sites";
   const clear = document.createElement("button");
@@ -166,13 +179,19 @@ function renderHighlight(filtered) {
   });
   status.replaceChildren(
     `Highlighting ${ids.length} ${noun} ` +
-      `${HIGHLIGHT_PHRASES[highlight.chart](highlight.label)}. `,
+      `${HIGHLIGHT_PHRASES[highlight.chart](highlight.label)}. ` +
+      "The other charts show where they fall. ",
     clear
   );
 }
 
 function renderCharts(filtered) {
-  const areaRows = countByArea(applyFilters({ ignoreArea: true }), areas);
+  const subset = highlightedSites(filtered);
+  const areaRows = withOverlay(
+    "area",
+    countByArea(applyFilters({ ignoreArea: true }), areas),
+    () => countByArea(subset, areas)
+  );
   const selectedIn = (chart) =>
     highlight?.chart === chart ? highlight.label : null;
   renderBarChartH(document.getElementById("chart-area"), areaRows, {
@@ -180,24 +199,36 @@ function renderCharts(filtered) {
     onSelect: selectArea,
     ariaLabel: "Sites by administrative area",
   });
-  renderDataTable(document.getElementById("chart-area-table"), areaRows, [
-    "Area",
-    "Sites",
-  ]);
+  renderDataTable(
+    document.getElementById("chart-area-table"),
+    areaRows,
+    ["Area", "Sites"],
+    "Highlighted"
+  );
 
-  const yearRows = countByYearAdded(filtered, yearRange[0], yearRange[1]);
+  const yearRows = withOverlay(
+    "year",
+    countByYearAdded(filtered, yearRange[0], yearRange[1]),
+    () => countByYearAdded(subset, yearRange[0], yearRange[1])
+  );
   renderColumnChart(document.getElementById("chart-year"), yearRows, {
     labelEvery: Math.max(Math.ceil(yearRows.length / 7), 1),
     selected: selectedIn("year"),
     onSelect: (label) => selectBar("year", label),
     ariaLabel: "Additions to the register by year",
   });
-  renderDataTable(document.getElementById("chart-year-table"), yearRows, [
-    "Year",
-    "Sites added",
-  ]);
+  renderDataTable(
+    document.getElementById("chart-year-table"),
+    yearRows,
+    ["Year", "Sites added"],
+    "Highlighted"
+  );
 
-  const distanceRows = countByDistance(filtered, maxDistanceKm);
+  const distanceRows = withOverlay(
+    "distance",
+    countByDistance(filtered, maxDistanceKm),
+    () => countByDistance(subset, maxDistanceKm)
+  );
   renderColumnChart(document.getElementById("chart-distance"), distanceRows, {
     labelEvery: 2,
     shortLabel: (label) => label.split("–")[0],
@@ -208,7 +239,8 @@ function renderCharts(filtered) {
   renderDataTable(
     document.getElementById("chart-distance-table"),
     distanceRows,
-    ["Distance", "Sites"]
+    ["Distance", "Sites"],
+    "Highlighted"
   );
 }
 
