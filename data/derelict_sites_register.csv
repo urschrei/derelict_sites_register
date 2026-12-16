@@ -2,7 +2,7 @@ derelict_site_reference_number,full_address,administrative_area_name,derelict_si
 DS576,113A Phibsborough Road Dublin 7,Central,On Derelict Sites Register,Yes,Yes,No,No,2026-04-14,13/12/2026,"Phibsborough Road, 113A, Dublin 7",53.36415059,-6.271667849
 DS2096,17 Slievemore Road Dublin 12 D12WT25,South Central,On Derelict Sites Register,Yes,Yes,No,No,2025-06-26,13/12/2026,"Slievemore Road, 17, Crumlin, Dublin 12",53.32739662,-6.317294299
 DS2043,"17 Kincora Road, Clontarf, Dublin 3, D03 AK59",North Central,On Derelict Sites Register,Yes,Yes,No,No,2025-08-11,13/12/2026,"Kincora Road, 17, Clontarf, Dublin 3",53.3629754,-6.2010932
-DS2105,144 Benmadigan Road Dublin 12 D12ED90,South Central,On Derelict Sites Register,Yes,Yes,No,No,2025-06-26,13/12/2026,"Benmadigan Road, 144, Crumlin, Dublin 12",53.33456199,-6.3150976959
+DS2105,"144 Benmadigan Road, Dublin 12, D12ED90",South Central,On Derelict Sites Register,Yes,Yes,No,No,2025-06-26,15/12/2026,"Benmadigan Road, 144, Crumlin, Dublin 12",53.334562,-6.3150977
 DS2068,"14 Cloonlara Drive, Finglas, Dublin 11, D11 N7F3",North West,On Derelict Sites Register,Yes,Yes,No,No,2025-08-05,13/12/2026,"Cloonlara Drive, 14, Finglas, Dublin 11",53.3810235,-6.2963245
 DS743,30 Frederick Street North Dublin 1,Central,On Derelict Sites Register,Yes,Yes,Yes,Yes,2023-04-18,13/12/2026,"Frederick Street North, 30, Dublin 1 (TF)",53.3551771042,-6.2645829805
 DS784,27 Richmond Avenue Dublin 3~|~29 Richmond Avenue Dublin 3~|~21 Richmond Avenue Dublin 3 D03A9C2,North Central,On Derelict Sites Register,Yes,Yes,No,Yes,2012-12-13,13/12/2026,"Richmond Avenue, 21 & 27-29 & lands at rear, Dublin 3",53.36481234,-6.24269542
@@ -82,7 +82,7 @@ DS1844,"5 Saint Patrick's Road, Dublin 9, D09 N2R0",Central,On Derelict Sites Re
 DS1218,"4 Spencer Place, Dublin 3, D03 X651",Central,On Derelict Sites Register,Yes,Yes,No,No,2023-06-27,13/12/2026,"Spencer Place, 4, North Strand, Dublin 3",53.3578742,-6.2394232
 DS2117,"2 Saint Philomena's Road, Dublin 11, D11 W67P ",Central,On Derelict Sites Register,Yes,Yes,No,No,2026-08-27,13/12/2026,"Saint Philomena's Road, 2, Glasnevin, Dublin 11",53.3675364,-6.2741488
 DS1562,"91 Raheny Road, Dublin 5, D05 F9W2",North Central,On Derelict Sites Register,Yes,Yes,No,No,2025-10-13,13/12/2026,"Raheny Road, 91, Raheny, Dublin 5",53.3846121,-6.1756527
-DS2062,607 Clonard Road Dublin 12 D12F2D0,South East,On Derelict Sites Register,Yes,Yes,No,No,2025-01-22,13/12/2026,"Clonard Road, 607, Kimmage, Dublin 12",53.3184614399,-6.300362061
+DS2062,"607 Clonard Road, Dublin 12, D12 F2D0",South East,On Derelict Sites Register,Yes,Yes,No,No,2025-01-22,15/12/2026,"Clonard Road, 607, Kimmage, Dublin 12",53.31846144,-6.300362061
 DS1526,398 Clonard Road Dublin 12 D12H5P2~|~398A Clonard Road Dublin 12 D12K663,South East,On Derelict Sites Register,Yes,Yes,No,No,2023-03-06,13/12/2026,"Clonard Road, 398/398A, Kimmage, Dublin 12",53.3176902399,-6.299987587
 DS2236,"25 Dargle Road, Dublin 9, D09 E9P1",Central,On Derelict Sites Register,Yes,Yes,No,No,2026-09-04,13/12/2026,"Dargle Road, 25, Dublin 9",53.3665066,-6.2598956
 DS1590,"27 Shanowen Drive, Whitehall, Dublin 9, D09 ET67",North Central,On Derelict Sites Register,Yes,Yes,No,No,2026-08-12,13/12/2026,"Shanowen Drive, 27, Whitehall, Dublin 9",53.3885962,-6.2475573

@@ -102,8 +102,8 @@
     {
       "geometry": {
         "coordinates": [
-          -6.3150976959,
-          53.33456199
+          -6.3150977,
+          53.334562
         ],
         "type": "Point"
       },
@@ -116,17 +116,17 @@
         "derelict_site_description": "Benmadigan Road, 144, Crumlin, Dublin 12",
         "derelict_site_reference_number": "DS2105",
         "derelict_site_status": "On Derelict Sites Register",
-        "full_address": "144 Benmadigan Road Dublin 12 D12ED90",
+        "full_address": "144 Benmadigan Road, Dublin 12, D12ED90",
         "is_active_derelict_site_case": "Yes",
         "is_active_derelict_site_case_COUNT": 1,
         "is_on_current_derelict_sites_register": "Yes",
         "is_on_current_derelict_sites_register_COUNT": 1,
         "is_on_current_record_of_protected_structures": "No",
         "is_owned_by_dublin_city_council": "No",
-        "most_recent_update_date": "13/12/2026",
-        "ref_site_master_uuid": "af3fd410-acd4-4200-b9ef-8cf1014a9d5c",
-        "site_location_latitude": 53.33456199,
-        "site_location_longitude": -6.3150976959
+        "most_recent_update_date": "15/12/2026",
+        "ref_site_master_uuid": "AF3FD410-ACD4-4200-B9EF-8CF1014A9D5C",
+        "site_location_latitude": 53.334562,
+        "site_location_longitude": -6.3150977
       },
       "type": "Feature"
     },
@@ -2583,7 +2583,7 @@
       "geometry": {
         "coordinates": [
           -6.300362061,
-          53.3184614399
+          53.31846144
         ],
         "type": "Point"
       },
@@ -2596,16 +2596,16 @@
         "derelict_site_description": "Clonard Road, 607, Kimmage, Dublin 12",
         "derelict_site_reference_number": "DS2062",
         "derelict_site_status": "On Derelict Sites Register",
-        "full_address": "607 Clonard Road Dublin 12 D12F2D0",
+        "full_address": "607 Clonard Road, Dublin 12, D12 F2D0",
         "is_active_derelict_site_case": "Yes",
         "is_active_derelict_site_case_COUNT": 1,
         "is_on_current_derelict_sites_register": "Yes",
         "is_on_current_derelict_sites_register_COUNT": 1,
         "is_on_current_record_of_protected_structures": "No",
         "is_owned_by_dublin_city_council": "No",
-        "most_recent_update_date": "13/12/2026",
-        "ref_site_master_uuid": "740765f8-7de2-43df-a517-2fe4cda6c423",
-        "site_location_latitude": 53.3184614399,
+        "most_recent_update_date": "15/12/2026",
+        "ref_site_master_uuid": "740765F8-7DE2-43DF-A517-2FE4CDA6C423",
+        "site_location_latitude": 53.31846144,
         "site_location_longitude": -6.300362061
       },
       "type": "Feature"
