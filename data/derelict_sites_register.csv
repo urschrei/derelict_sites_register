@@ -1,5 +1,5 @@
 derelict_site_reference_number,full_address,administrative_area_name,derelict_site_status,is_on_current_derelict_sites_register,is_active_derelict_site_case,is_on_current_record_of_protected_structures,is_owned_by_dublin_city_council,date_added_to_the_derelict_sites_register,most_recent_update_date,derelict_site_description,site_location_latitude,site_location_longitude
-DS576,113A Phibsborough Road Dublin 7,Central,On Derelict Sites Register,Yes,Yes,No,No,2026-04-14,13/12/2026,"Phibsborough Road, 113A, Dublin 7",53.36415059,-6.271667849
+DS576,113A Phibsborough Road Dublin 7,Central,On Derelict Sites Register,Yes,Yes,No,No,2026-04-14,18/12/2026,"Phibsborough Road, 113A, Dublin 7",53.36415059,-6.271667849
 DS2096,17 Slievemore Road Dublin 12 D12WT25,South Central,On Derelict Sites Register,Yes,Yes,No,No,2025-06-26,13/12/2026,"Slievemore Road, 17, Crumlin, Dublin 12",53.32739662,-6.317294299
 DS2043,"17 Kincora Road, Clontarf, Dublin 3, D03 AK59",North Central,On Derelict Sites Register,Yes,Yes,No,No,2025-08-11,13/12/2026,"Kincora Road, 17, Clontarf, Dublin 3",53.3629754,-6.2010932
 DS2105,"144 Benmadigan Road, Dublin 12, D12ED90",South Central,On Derelict Sites Register,Yes,Yes,No,No,2025-06-26,15/12/2026,"Benmadigan Road, 144, Crumlin, Dublin 12",53.334562,-6.3150977
@@ -35,7 +35,7 @@ DS1380,39A Main Street Dublin 20 D20H971,South Central,On Derelict Sites Registe
 DS1040B,"77 Parnell Street, Dublin 1, D01 P8Y7",Central,On Derelict Sites Register,Yes,Yes,Yes,No,2022-01-14,13/12/2026,"Parnell Street, 77, Dublin 1 (TF)",53.3526428199,-6.260798441
 DS1040C,"78 Parnell Street, Dublin 1, D01 A074 ",Central,On Derelict Sites Register,Yes,Yes,Yes,No,2022-01-14,13/12/2026,"Parnell Street, 78, Dublin 1 (TF)",53.3526663099,-6.2607145519
 DS1748B,17/18 Frederick Street North Dublin 1 D01XP84~|~18 Frederick Street North Dublin 1,Central,On Derelict Sites Register,Yes,Yes,No,No,2024-08-27,13/12/2026,"Frederick Street North, 18, Dublin 1 (TF)",53.3559241653,-6.2648540535
-DS1880,"60 Mountjoy Street, Dublin 7, D07 TD80",Central,On Derelict Sites Register,Yes,Yes,No,No,2026-08-27,13/12/2026,"Mountjoy Street, 60, Dublin 7 (TF)",53.3555768,-6.2684811
+DS1880,"60 Mountjoy Street, Dublin 7, D07 TD80",Central,On Derelict Sites Register,Yes,Yes,No,No,2026-08-27,18/12/2026,"Mountjoy Street, 60, Dublin 7",53.3555768,-6.2684811
 DS2006,"7-9 Bath Street, Dublin 4, D04 E294",South East,On Derelict Sites Register,Yes,Yes,No,No,2025-09-17,13/12/2026,"Bath Street, 7-9, Dublin 4",53.33897471,-6.22247521
 DS2178,"5 Ormond Quay Lower, Dublin 1, D01 F4A0",Central,On Derelict Sites Register,Yes,Yes,Yes,No,2026-06-29,13/12/2026,"Ormond Quay Lower, 5, Dublin 1 (Protected) (TF)",53.34626983,-6.26717651
 DS2301,"12 & 12A Granby Row, Dublin 1.",Central,On Derelict Sites Register,Yes,Yes,No,No,2026-08-10,13/12/2026,"Granby Row, 12 & 12A, Dublin 1 (TF)",53.3538991,-6.2663385
@@ -48,13 +48,13 @@ DS1847,"65 Saint Mobhi Road, Dublin 9, D09 K792",Central,On Derelict Sites Regis
 DS1281,No Address,South East,On Derelict Sites Register,Yes,Yes,No,No,2023-06-26,13/12/2026,"Brickfield Drive, site beside 2, Crumlin, Dublin 12",53.3293649699,-6.302649871
 DS2034,"531 Carnlough Road, Dublin 7, D07 F2V9",Central,On Derelict Sites Register,Yes,Yes,No,No,2025-01-14,13/12/2026,"Carnlough Road, 531, Cabra, Dublin 7",53.3708821,-6.299796
 DS1999,Unit 1 124 Emmet Road Dublin 8 D08V085,South Central,On Derelict Sites Register,Yes,Yes,No,No,2025-04-11,13/12/2026,"Emmet Road, 124, Unit 1, Inchicore, Dublin 8",53.3393401855,-6.3193348588
-DS1655,"88 Parnell Street, Dublin 1",Central,On Derelict Sites Register,Yes,Yes,No,No,2026-04-14,13/12/2026,"Parnell Street, 88, Dublin 1 (TF)",53.353003758,-6.2600634861
+DS1655,"88 Parnell Street, Dublin 1",Central,On Derelict Sites Register,Yes,Yes,No,No,2026-04-14,18/12/2026,"Parnell Street, 88, Dublin 1 (TF)",53.353003758,-6.2600634861
 DS843,48 Pleasants Street Dublin 8 D08K0T3,South East,On Derelict Sites Register,Yes,Yes,No,No,2022-10-14,13/12/2026,"Pleasants Street, 48, Dublin 8",53.33550321,-6.266053533
 DS1581,"646 South Circular Road, Dublin 8~|~648 South Circular Road, Dublin 8, D08 XDK4",South Central,On Derelict Sites Register,Yes,Yes,No,No,2024-07-09,13/12/2026,"South Circular Road, 646-648, Kilmainham, Dublin 8",53.3392699536,-6.3035192077
 DS1789,113/114 TOWNSEND STREET DUBLIN 2 D02X956  ~|~112 Townsend Street Dublin 2,South East,On Derelict Sites Register,Yes,Yes,No,No,2024-06-25,13/12/2026,"Townsend Street, 112-114, Dublin 2",53.34544565,-6.2488633
 DS868,"6 Rowserstown Lane, Dublin 8",South Central,On Derelict Sites Register,Yes,Yes,No,No,2014-09-10,13/12/2026,"Rowserstown Lane, 6 (a.k.a. 6 High Road), Kilmainham, Dublin 8",53.34171523,-6.305321201
 DS1772,5 Langrishe Place Dublin 1 D01R8E8 ,Central,On Derelict Sites Register,Yes,Yes,No,No,2024-11-14,13/12/2026,"Langrishe Place, 5, Summerhill, Dublin 1",53.3549521499,-6.2561394769
-DS2163,    Bealnagown Saint Mobhi Boithirin  Dublin 9 D09K5X2,Central,On Derelict Sites Register,Yes,Yes,Yes,No,2026-06-02,13/12/2026,"Saint Mobhi Boithirin, Balnagowan House, Glasnevin, D9",53.37677954,-6.266374278
+DS2163,    Bealnagown Saint Mobhi Boithirin  Dublin 9 D09K5X2,Central,On Derelict Sites Register,Yes,Yes,Yes,No,2026-06-02,18/12/2026,"Saint Mobhi Boithirin, Balnagowan House, Glasnevin, D9",53.37677954,-6.266374278
 DS1753,"231 South Circular Road, Dublin 8, D08E6HH",South Central,On Derelict Sites Register,Yes,Yes,No,No,2025-07-09,13/12/2026,"South Circular Road, 231, Dublin 8",53.3316986009,-6.2854244178
 DS1662,487 Blackhorse Avenue Dublin 7 D07N6V2,Central,On Derelict Sites Register,Yes,Yes,No,No,2025-09-02,13/12/2026,"Blackhorse Avenue, 487, Ashtown, Dublin 7",53.365447,-6.320600183
 DS1916,"20 Faith Avenue, Dublin 3, D03 PP21",Central,On Derelict Sites Register,Yes,Yes,No,No,2024-07-23,13/12/2026,"Faith Avenue, 20, Dublin 3",53.3585549,-6.236856
@@ -68,7 +68,7 @@ DS1693,492 Mourne Road Dublin 12 D12NA71,South East,On Derelict Sites Register,Y
 DS1547,7/8 BEAVER STREET DUBLIN 1 D01WF59  ,Central,On Derelict Sites Register,Yes,Yes,No,No,2025-02-06,13/12/2026,"Beaver Street, 7/8, Dublin 1 (TF)",53.35287514,-6.250196712
 DS1744,"Irishtown Lane, Land at rear of 13 Irishtown Road, Dublin 4",South East,On Derelict Sites Register,Yes,Yes,No,No,2025-07-10,13/12/2026,"Irishtown Road/Rosary Terrace, Site on laneway, Dublin 4",53.34007247,-6.22442864
 DS1296,No Address,South East,On Derelict Sites Register,Yes,Yes,No,No,2026-04-08,13/12/2026,"Avenue Road, Site to rear of 43 Bloomfield Avenue, Dublin 8",53.3315352999,-6.270852983
-DS928,"355 South Circular Road, Dublin 8, D08 TX20  ",South Central,On Derelict Sites Register,Yes,Yes,Yes,No,2021-01-06,13/12/2026,"South Circular Road, 355-361, Dublin 8 (Protected)",53.3341982357,-6.2930404601
+DS928,"355 South Circular Road, Dublin 8, D08 TX20  ",South Central,On Derelict Sites Register,Yes,Yes,Yes,No,2021-01-06,18/12/2026,"South Circular Road, 355-361, Dublin 8 (Protected)",53.3341982357,-6.2930404601
 DS884,UNIT 4 GREENMOUNT INDUSTRIAL ESTATE GREENMOUNT AVENUE DUBLIN 12 D12K883,South East,On Derelict Sites Register,Yes,Yes,No,No,2015-04-29,13/12/2026,"Greenmount Industrial Estate, Unit 4, D12",53.3282982125,-6.2802564138
 DS1363,39/40 BRIDGEFOOT STREET DUBLIN 8 D08T6F7  ,South Central,On Derelict Sites Register,Yes,Yes,No,Yes,2024-02-23,13/12/2026,"Bridgefoot Street 39-40, Dublin 8",53.34570217,-6.28114143
 DS1336,"414 South Circular Road, Dublin 8~|~416 South Circular Road, Dublin 8, D08 RF25  ",South Central,On Derelict Sites Register,Yes,Yes,No,No,2023-02-13,13/12/2026,"South Circular Road, 414-416, Dublin 8",53.33420651,-6.292093058
@@ -105,7 +105,7 @@ DS1386,53 Shelmalier Road Dublin 3 D03X512,Central,On Derelict Sites Register,Ye
 DS1373,"72 Old Kilmainham, Dublin 8, D08 K2E4  ~|~74 Old Kilmainham, Dublin 8, D08 A6CP  ",South Central,On Derelict Sites Register,Yes,Yes,No,No,2024-09-26,13/12/2026,"Old Kilmainham, 72-74, Carrigan's Pub, Dublin 8",53.34065614,-6.302931085
 DS1311,25 AUNGIER STREET DUBLIN 2 D02X277  ,South East,On Derelict Sites Register,Yes,Yes,Yes,No,2023-11-01,13/12/2026,"Aungier Street, 25, Dublin 2 (Protected Struture)",53.3396877599,-6.26561811
 DS1263,"40 Park Avenue, Sandymount, Dublin 4 ",South East,On Derelict Sites Register,Yes,Yes,No,No,2020-08-18,13/12/2026,"Park Avenue, 40, Sandymount, Dublin 4",53.3256735,-6.2130939
-DS1017,47/49 Fairview Strand Dublin 3 D03E271  ,North Central,On Derelict Sites Register,Yes,Yes,No,No,2026-04-24,13/12/2026,"Fairview Strand, 47-49 (Players Lounge), Dublin 3",53.36287855,-6.24031862
+DS1017,47/49 Fairview Strand Dublin 3 D03E271  ,North Central,On Derelict Sites Register,Yes,Yes,No,No,2026-04-24,18/12/2026,"Fairview Strand, 47-49 (Players Lounge), Dublin 3",53.36287855,-6.24031862
 DS1694,"122 Quarry Road, Cabra, Dublin 7, D07 C7R2~|~122 Quarry Road Dublin 7 D07C7R2",Central,On Derelict Sites Register,Yes,Yes,No,No,2026-05-27,13/12/2026,"Quarry Road, 122, Cabra, Dublin 7",53.3638377,-6.2906448
 DS1634A,No Address,South Central,On Derelict Sites Register,Yes,Yes,No,No,2022-08-12,13/12/2026,"Shannon Terrace, opp 1-2 & adj. to 5 Auburn Terrace, Old Kilmainham, D.8.",53.3409632199,-6.302862474
 DS2045,6 Estate Cottages Shelbourne Road Dublin 4 D04F6Y1,South East,On Derelict Sites Register,Yes,Yes,No,No,2026-07-03,13/12/2026,"Estate Cottages, 6, Shelbourne Road, Dublin 4",53.330459,-6.231108
@@ -130,12 +130,12 @@ DS2010,48B-50A Drumcondra Road Lower Dublin 9,Central,On Derelict Sites Register
 DS594A,42/43 Seville Place Dublin 1 D01H291,Central,On Derelict Sites Register,Yes,Yes,No,No,2023-05-23,13/12/2026,"Seville Place, 42/43, Dublin 1",53.3517954099,-6.243164994
 DS1797,25 Moss Street Dublin 2~|~1-4 CITY QUAY DUBLIN 2 D02KT32  ~|~,South East,On Derelict Sites Register,Yes,Yes,No,No,2025-02-11,13/12/2026,"City Quay 1-4 & 25 Moss Street, Dublin 2",53.3469149914,-6.2516688278
 DS1516,2 Clanawley Road Dublin 5 D05E516,North Central,On Derelict Sites Register,Yes,Yes,No,No,2025-06-25,13/12/2026,"Clanawley Road, 2, Clontarf, Dublin 5",53.37456931,-6.2081793239
-DS2326,"Former G4S Site, Herberton Road, Crumlin, Dublin 12, D12 XR44",South East,On Derelict Sites Register,Yes,Yes,No,No,2026-10-15,13/12/2026,"Herberton Road, Former G4S Site, Crumlin, Dublin 12",53.33322691,-6.29889503
-DS2344,"54 Saint Declan's Road, Marino, Dublin 3, D03 K6F9 ",North Central,On Derelict Sites Register,Yes,Yes,No,No,2026-10-21,13/12/2026,"Saint Declan's Road, 54, Marino, Dublin 3",53.3690185,-6.2316134
-DS2283,Hill 16 30 Gardiner Street Middle Dublin 1 D01PK61,Central,On Derelict Sites Register,Yes,Yes,No,No,2026-08-26,13/12/2026,"Gardiner Street Middle, 30, Hill 16 Pub, Dublin 1 (TF)",53.3550048,-6.25724138
+DS2326,"Former G4S Site, Herberton Road, Crumlin, Dublin 12, D12 XR44",South East,On Derelict Sites Register,Yes,Yes,No,No,2026-10-15,18/12/2026,"Herberton Road, Former G4S Site, Crumlin, Dublin 12",53.33322691,-6.29889503
+DS2344,"54 Saint Declan's Road, Marino, Dublin 3, D03 K6F9 ",North Central,On Derelict Sites Register,Yes,Yes,No,No,2026-10-21,18/12/2026,"Saint Declan's Road, 54, Marino, Dublin 3",53.3690185,-6.2316134
+DS2283,Hill 16 30 Gardiner Street Middle Dublin 1 D01PK61,Central,On Derelict Sites Register,Yes,Yes,No,No,2026-08-26,18/12/2026,"Gardiner Street Middle, 30, Hill 16 Pub, Dublin 1 (TF)",53.3550048,-6.25724138
 DS2347,,South Central,On Derelict Sites Register,Yes,Yes,No,No,2026-09-10,13/12/2026,"South Circular Road, 520, Rialto, Dublin 8",53.33601737,-6.29715135
-DS2356,"131 Elm Mount Road, Beaumont, Dublin 9, D09 N934",North Central,On Derelict Sites Register,Yes,Yes,No,No,2026-09-18,13/12/2026,"Elm Mount Road 131, Dublin 9 ",53.3803533,-6.2230093
-DS2384,"Former Rialto Motors, Herberton Road, Crumlin, Dublin 12, D12 HT99",South East,On Derelict Sites Register,Yes,Yes,No,No,2026-09-29,13/12/2026,"Herberton Road, Former Rialto Motors, Crumlin, Dublin 12",53.3324242799,-6.2985656347
+DS2356,"131 Elm Mount Road, Beaumont, Dublin 9, D09 N934",North Central,On Derelict Sites Register,Yes,Yes,No,No,2026-09-18,18/12/2026,"Elm Mount Road 131, Dublin 9",53.3803533,-6.2230093
+DS2384,"Former Rialto Motors, Herberton Road, Crumlin, Dublin 12, D12 HT99",South East,On Derelict Sites Register,Yes,Yes,No,No,2026-09-29,18/12/2026,"Herberton Road, Former Rialto Motors, Crumlin, Dublin 12",53.3324242799,-6.2985656347
 DS2385,60 Bangor Road D12 A8H7 Dublin 12,South East,On Derelict Sites Register,Yes,Yes,No,No,2026-09-30,13/12/2026,"Bangor Road, 60, Drimnagh, Dublin 12",53.3258556,-6.3026174
 DS864,No Address,South East,On Derelict Sites Register,Yes,Yes,No,No,2025-10-20,13/12/2026,"Templemore Avenue, site to rear of 63 Highfield Road, Dublin 6",53.31333196,-6.269446531
 DS1748A,17/18 Frederick Street North Dublin 1 D01XP84~|~17 Frederick Street North Dublin 1,Central,On Derelict Sites Register,Yes,Yes,No,No,2024-08-27,13/12/2026,"Frederick Street North, 17, Dublin 1 (TF)",53.3558761013,-6.2648066188
