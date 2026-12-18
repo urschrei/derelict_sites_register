@@ -3537,7 +3537,7 @@
       "id": 101,
       "properties": {
         "OID": 101,
-        "num_active": 1
+        "num_active": 2
       },
       "type": "Feature"
     },
@@ -7002,7 +7002,7 @@
       "id": 200,
       "properties": {
         "OID": 200,
-        "num_active": 16
+        "num_active": 15
       },
       "type": "Feature"
     },
@@ -11272,7 +11272,7 @@
       "id": 322,
       "properties": {
         "OID": 322,
-        "num_active": 16
+        "num_active": 15
       },
       "type": "Feature"
     },
@@ -11412,7 +11412,7 @@
       "id": 326,
       "properties": {
         "OID": 326,
-        "num_active": 24
+        "num_active": 22
       },
       "type": "Feature"
     },
@@ -12357,7 +12357,7 @@
       "id": 353,
       "properties": {
         "OID": 353,
-        "num_active": 4
+        "num_active": 3
       },
       "type": "Feature"
     },
@@ -13582,7 +13582,7 @@
       "id": 388,
       "properties": {
         "OID": 388,
-        "num_active": 5
+        "num_active": 4
       },
       "type": "Feature"
     },
