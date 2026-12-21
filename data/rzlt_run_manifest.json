@@ -34,14 +34,14 @@
     "planning": "ok",
     "valuation": "ok"
   },
-  "output_sha256": "8d29354f5f872b6aaaf0bfb57b80ae6987a57abeaea1d6b0eaaf67b3ad33d780",
+  "output_sha256": "ce925d133187a1f6d271c8f05fcb8b93abb65d8b67a3b422768b5e1edd0a6c96",
   "parcels_in": 148,
   "parcels_out": 148,
   "planning_received_cutoff": "2016-01-01",
-  "run": "2026-12-14T18:59:38Z",
+  "run": "2026-12-21T10:25:39Z",
   "sources": {
     "buildings": {
-      "fetched": 242034,
+      "fetched": 242039,
       "url": "https://overpass-api.de/api/interpreter"
     },
     "ownership": {
@@ -57,7 +57,6 @@
     },
     "valuation": {
       "dropped_out_of_range": [
-        10029125,
         10029127
       ],
       "fetched": 19749,
